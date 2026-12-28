@@ -1,36 +1,31 @@
 # Hindi-English sound matching experiment
 
-Benchmark size: **2959** items
-Dev/Test split: **2219 / 740**
-Unique English candidate words: **2673**
-Experiment config: top_k=200, alpha=0.5, schwa_cost=0.3
+The test split contains 740 queries. Each method searches the same
+2,673 English answers from both splits. The phonetic and
+hybrid methods rerank the first 200 spelling matches
+(orthographic weight 0.5, schwa cost 0.3).
+MRR averages the reciprocal of the answer's rank, with zero for a miss.
 
-## Test metrics
-
-| method | top1 | top5 | top10 | mrr |
+| Method | Top-1 | Top-5 | Top-10 | MRR |
 |---|---:|---:|---:|---:|
-| Orthographic | 0.531 | 0.701 | 0.743 | 0.609 |
-| Phonetic top-200 | 0.619 | 0.791 | 0.823 | 0.694 |
-| Hybrid top-200 | 0.703 | 0.820 | 0.842 | 0.757 |
+| Orthographic | 53.1% | 70.1% | 74.3% | 0.609 |
+| Phonetic | 61.9% | 79.1% | 82.3% | 0.694 |
+| Hybrid | 70.3% | 82.0% | 84.2% | 0.757 |
 
-## Hard subset
+The spelling keys of the Romanized query and the English answer differ for 639 queries.
 
-Hard subset size: **639**
-| method | top1 | top5 | top10 | mrr |
+| Method | Top-1 | Top-5 | Top-10 | MRR |
 |---|---:|---:|---:|---:|
-| Orthographic | 0.468 | 0.654 | 0.703 | 0.552 |
-| Phonetic top-200 | 0.595 | 0.767 | 0.800 | 0.669 |
-| Hybrid top-200 | 0.667 | 0.793 | 0.818 | 0.725 |
+| Orthographic | 46.8% | 65.4% | 70.3% | 0.552 |
+| Phonetic | 59.5% | 76.7% | 80.0% | 0.669 |
+| Hybrid | 66.7% | 79.3% | 81.8% | 0.725 |
 
-## Example improvements
+### Examples where the hybrid rank improves
 
-- **सर्किट्स** → gold `circuits`; orth rank 164, hybrid rank 1; hybrid top5: circuits|scotts|socrates|markets|scout
-- **कैम** → gold `came`; orth rank 126, hybrid rank 1; hybrid top5: came|claim|kamal|coman|champa
-- **न्यू** → gold `new`; orth rank 122, hybrid rank 1; hybrid top5: new|no|nil|nick|neel
-- **थैचर** → gold `thatcher`; orth rank 116, hybrid rank 1; hybrid top5: thatcher|theatre|tara|thayer|tower
-- **डेटन** → gold `dayton`; orth rank 104, hybrid rank 1; hybrid top5: dayton|dana|dain|date|debt
-- **केप** → gold `cape`; orth rank 94, hybrid rank 1; hybrid top5: cape|keep|cup|kelp|ke
-- **गेट** → gold `gate`; orth rank 90, hybrid rank 1; hybrid top5: gate|greta|great|gai|leta
-- **फेम** → gold `fame`; orth rank 74, hybrid rank 1; hybrid top5: fame|fermi|pharma|faith|fait
-- **सक्सेशन** → gold `succession`; orth rank 67, hybrid rank 1; hybrid top5: succession|success|sagan|sachin|samsung
-- **डोर** → gold `door`; orth rank 43, hybrid rank 1; hybrid top5: door|doren|dear|dorcas|kora
+| Hindi | Answer | Orthographic rank | Hybrid rank |
+|---|---|---:|---:|
+| सर्किट्स | circuits | 164 | 1 |
+| कैम | came | 126 | 1 |
+| न्यू | new | 122 | 1 |
+| थैचर | thatcher | 116 | 1 |
+| डेटन | dayton | 104 | 1 |

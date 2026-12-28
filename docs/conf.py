@@ -18,7 +18,7 @@ exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 html_theme = "furo"
 
 html_theme_options = {
-    "source_repository": "https://github.com/soodoku/bolingual",
+    "source_repository": "https://github.com/gojiplus/bolingual",
     "source_branch": "main",
     "source_directory": "docs/",
 }

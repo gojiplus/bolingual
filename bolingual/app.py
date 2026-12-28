@@ -10,7 +10,7 @@ import streamlit as st
 from bolingual import CandidateIndex
 from bolingual.phonetics import romanize_hindi
 
-SAMPLE_WORDS = ["वॉटसन", "सर्किट्स", "न्यू", "थैचर", "गेट", "फ्रॉस्ट", "इंडिया", "अकेडमी"]
+SAMPLE_WORDS = ["वॉटसन", "सर्किट्स", "न्यू", "थैचर", "गेट", "डेटन", "इंडिया", "अकेडमी"]
 
 
 @st.cache_resource
@@ -34,7 +34,7 @@ def main() -> None:
             "alpha (orthographic weight)", min_value=0.0, max_value=1.0, value=0.5
         )
         num_results: int = st.slider("Results to show", min_value=5, max_value=50, value=10)
-        hard_mode: bool = st.toggle("Hard mode", help="Focus on non-obvious matches")
+        improved_only: bool = st.toggle("Show only words that moved up in the ranking")
 
     index = load_index()
 
@@ -55,6 +55,9 @@ def main() -> None:
         st.markdown(f"**Romanization:** `{romanized}`")
 
         rankings = index.hybrid_ranking(hindi_input, top_k=top_k, alpha=alpha)
+        if not rankings["hybrid"]:
+            st.info("Enter a word with Devanagari letters to see matches.")
+            return
 
         best_match = rankings["hybrid"][0]
         st.markdown("---")
@@ -84,21 +87,18 @@ def main() -> None:
                 }
             )
 
-        if hard_mode:
-            hard_results = [
+        if improved_only:
+            results_data = [
                 r
                 for r in results_data
                 if isinstance(r["Improvement"], int) and r["Improvement"] > 0
             ]
-            if hard_results:
-                results_data = hard_results
 
         st.markdown("### Results")
-        st.dataframe(
-            pd.DataFrame(results_data),
-            use_container_width=True,
-            hide_index=True,
-        )
+        if results_data:
+            st.dataframe(pd.DataFrame(results_data), use_container_width=True, hide_index=True)
+        else:
+            st.info("No words in the displayed ranks moved up.")
 
         with st.expander("Orthographic vs Hybrid Comparison"):
             col1, col2 = st.columns(2)

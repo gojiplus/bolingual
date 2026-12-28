@@ -31,6 +31,8 @@ class CandidateIndex:
 
     def orthographic_ranking(self, hindi_text: str) -> list[tuple[float, str]]:
         query_key = coarse_match_key_for_hindi(hindi_text)
+        if not query_key:
+            return []
         ranking = [
             (JaroWinkler.similarity(query_key, self.orth_keys[word]), word)
             for word in self.vocabulary
@@ -65,6 +67,8 @@ class CandidateIndex:
         alpha: float = 0.5,
         schwa_cost: float = 0.3,
     ) -> dict[str, list[tuple[float, str]]]:
+        if top_k < 1 or not 0 <= alpha <= 1 or schwa_cost < 0:
+            raise ValueError("Use positive top_k, alpha in [0, 1] and nonnegative schwa_cost")
         orthographic = self.orthographic_ranking(hindi_text)
         shortlist = [word for _, word in orthographic[:top_k]]
         phonetic = self.phonetic_ranking(hindi_text, shortlist, schwa_cost=schwa_cost)
