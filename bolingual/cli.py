@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from importlib.resources import files
 from pathlib import Path
 
 import pandas as pd
@@ -10,6 +11,13 @@ import pandas as pd
 from .benchmarking import BenchmarkConfig, save_benchmark
 from .experiment import ExperimentConfig, evaluate_benchmark, save_experiment_outputs
 from .models import CandidateIndex
+
+
+def _load_benchmark(path: Path | None) -> pd.DataFrame:
+    if path is not None:
+        return pd.read_csv(path, keep_default_na=False)
+    with files("bolingual.data").joinpath("benchmark.csv").open("rb") as stream:
+        return pd.read_csv(stream, keep_default_na=False)
 
 
 def build_benchmark_cli() -> None:
@@ -45,8 +53,7 @@ def run_experiment_cli() -> None:
     parser.add_argument(
         "--benchmark",
         type=Path,
-        default=Path("data/processed/benchmark.csv"),
-        help="Path to benchmark CSV",
+        help="Use a custom CSV in place of the packaged benchmark",
     )
     parser.add_argument(
         "--output-dir",
@@ -54,20 +61,20 @@ def run_experiment_cli() -> None:
         default=Path("results"),
         help="Output directory for results",
     )
-    parser.add_argument("--split", type=str, default="test")
+    parser.add_argument("--split", choices=["dev", "test"], default="test")
     parser.add_argument("--top-k", type=int, default=200)
     parser.add_argument("--alpha", type=float, default=0.5)
     parser.add_argument("--schwa-cost", type=float, default=0.3)
     args = parser.parse_args()
 
-    benchmark = pd.read_csv(args.benchmark)
+    benchmark = _load_benchmark(args.benchmark)
     config = ExperimentConfig(top_k=args.top_k, alpha=args.alpha, schwa_cost=args.schwa_cost)
     results = evaluate_benchmark(benchmark=benchmark, split=args.split, config=config)
     summary = save_experiment_outputs(
         benchmark=benchmark, results=results, output_dir=args.output_dir, config=config
     )
     print(summary)
-    print(f"Wrote experiment outputs to {args.output_dir}")
+    print(f"Wrote {args.split} outputs under {args.output_dir}")
 
 
 def query_cli() -> None:
@@ -76,8 +83,7 @@ def query_cli() -> None:
     parser.add_argument(
         "--benchmark",
         type=Path,
-        default=Path("data/processed/benchmark.csv"),
-        help="Path to benchmark CSV",
+        help="Use a custom CSV in place of the packaged benchmark",
     )
     parser.add_argument("--hindi", type=str, required=True, help="Hindi word to query")
     parser.add_argument("--top-k", type=int, default=200)
@@ -85,7 +91,7 @@ def query_cli() -> None:
     parser.add_argument("--show", type=int, default=10, help="Number of results to show")
     args = parser.parse_args()
 
-    benchmark = pd.read_csv(args.benchmark)
+    benchmark = _load_benchmark(args.benchmark)
     index = CandidateIndex.from_words(benchmark["gold"].unique())
     rankings = index.hybrid_ranking(hindi_text=args.hindi, top_k=args.top_k, alpha=args.alpha)
 

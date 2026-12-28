@@ -3,35 +3,33 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
-import sys
-
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-SRC_DIR = PROJECT_ROOT / "src"
-if str(SRC_DIR) not in sys.path:
-    sys.path.insert(0, str(SRC_DIR))
 
 import pandas as pd
 
-from hien_soundmatch.experiment import ExperimentConfig, evaluate_benchmark, summarize_results
+from bolingual.experiment import ExperimentConfig, evaluate_benchmark, summarize_results
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Sweep a small grid of hybrid retrieval settings.")
+    parser = argparse.ArgumentParser(
+        description="Compare hybrid settings on the development split."
+    )
     parser.add_argument("--benchmark", type=Path, default=Path("data/processed/benchmark.csv"))
     parser.add_argument("--output", type=Path, default=Path("results/config_sweep.csv"))
-    parser.add_argument("--split", type=str, default="test")
     args = parser.parse_args()
 
-    benchmark = pd.read_csv(args.benchmark)
+    benchmark = pd.read_csv(args.benchmark, keep_default_na=False)
     rows = []
     for top_k, alpha in [(50, 0.35), (50, 0.5), (50, 0.65), (100, 0.5), (200, 0.5)]:
         config = ExperimentConfig(top_k=top_k, alpha=alpha, schwa_cost=0.3)
-        results = evaluate_benchmark(benchmark=benchmark, split=args.split, config=config)
+        results = evaluate_benchmark(benchmark=benchmark, split="dev", config=config)
         summary = summarize_results(results)
         overall = summary["overall"]["hybrid_topk"]
         hard = summary["hard_subset"]["hybrid_topk"]
         rows.append(
             {
+                "split": "dev",
+                "n": summary["n"],
+                "hard_n": summary["hard_subset"]["n"],
                 "top_k": top_k,
                 "alpha": alpha,
                 "top1": overall["top1"],

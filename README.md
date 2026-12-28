@@ -2,8 +2,8 @@
 
 [![PyPI](https://img.shields.io/pypi/v/bolingual.svg)](https://pypi.org/project/bolingual/)
 [![Python](https://img.shields.io/pypi/pyversions/bolingual.svg)](https://pypi.org/project/bolingual/)
-[![CI](https://github.com/soodoku/bolingual/actions/workflows/ci.yml/badge.svg)](https://github.com/soodoku/bolingual/actions/workflows/ci.yml)
-[![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://soodoku.github.io/bolingual)
+[![CI](https://github.com/gojiplus/bolingual/actions/workflows/ci.yml/badge.svg)](https://github.com/gojiplus/bolingual/actions/workflows/ci.yml)
+[![Documentation](https://img.shields.io/badge/docs-GitHub%20Pages-blue)](https://gojiplus.github.io/bolingual)
 
 Reproducible Hindi-English sound-matching benchmark and retrieval baselines.
 
@@ -48,40 +48,56 @@ streamlit run bolingual/app.py
 
 ## Method Comparison
 
-Evaluation on held-out test set (740 items, top_k=200, alpha=0.5):
+<!-- comparison-start -->
+The test split contains 740 queries. Each method searches the same
+2,673 English answers from both splits. The phonetic and
+hybrid methods rerank the first 200 spelling matches
+(orthographic weight 0.5, schwa cost 0.3).
+MRR averages the reciprocal of the answer's rank, with zero for a miss.
 
 | Method | Top-1 | Top-5 | Top-10 | MRR |
-|--------|------:|------:|-------:|----:|
+|---|---:|---:|---:|---:|
 | Orthographic | 53.1% | 70.1% | 74.3% | 0.609 |
 | Phonetic | 61.9% | 79.1% | 82.3% | 0.694 |
-| **Hybrid** | **70.3%** | **82.0%** | **84.2%** | **0.757** |
+| Hybrid | 70.3% | 82.0% | 84.2% | 0.757 |
 
-On "hard" examples where orthographic keys don't match (216 items):
+The spelling keys of the Romanized query and the English answer differ for 639 queries.
 
-| Method | Top-1 | Top-5 | MRR |
-|--------|------:|------:|----:|
-| Orthographic | 21.8% | 42.1% | 0.318 |
-| Phonetic | 52.3% | 74.1% | 0.615 |
-| **Hybrid** | **66.7%** | **80.1%** | **0.725** |
+| Method | Top-1 | Top-5 | Top-10 | MRR |
+|---|---:|---:|---:|---:|
+| Orthographic | 46.8% | 65.4% | 70.3% | 0.552 |
+| Phonetic | 59.5% | 76.7% | 80.0% | 0.669 |
+| Hybrid | 66.7% | 79.3% | 81.8% | 0.725 |
 
-### Where Hybrid Shines
+### Examples where the hybrid rank improves
 
-| Hindi | Gold | Orthographic Rank | Hybrid Rank |
-|-------|------|------------------:|------------:|
+| Hindi | Answer | Orthographic rank | Hybrid rank |
+|---|---|---:|---:|
 | सर्किट्स | circuits | 164 | 1 |
+| कैम | came | 126 | 1 |
 | न्यू | new | 122 | 1 |
 | थैचर | thatcher | 116 | 1 |
-| गेट | gate | 90 | 1 |
-| फ्रॉस्ट | frost | 87 | 1 |
+| डेटन | dayton | 104 | 1 |
+<!-- comparison-end -->
+
+This is a closed-vocabulary retrieval benchmark. The [development sweep](results/config_sweep.csv)
+compares five settings on 2,219 queries. The [earlier sweep](results/test_config_sweep.csv)
+also compared settings on the test set, so the scores above are descriptive.
+An input with no Romanizable letters counts as a miss. This includes one test query, the digit `1`.
 
 ## Quick Start
 
+<!-- quickstart-start -->
+
 ```python
+from importlib.resources import files
+
+import pandas as pd
+
 from bolingual import CandidateIndex
 
-# Build index from benchmark vocabulary
-import pandas as pd
-benchmark = pd.read_csv("data/processed/benchmark.csv")
+with files("bolingual.data").joinpath("benchmark.csv").open("rb") as stream:
+    benchmark = pd.read_csv(stream, keep_default_na=False)
 index = CandidateIndex.from_words(benchmark["gold"].unique())
 
 # Query with Hindi word
@@ -91,6 +107,9 @@ for score, word in rankings["hybrid"][:5]:
 ```
 
 ## CLI Usage
+
+The query and experiment commands use the packaged benchmark by default.
+From the repository root you can also rebuild the benchmark from the raw file.
 
 Build benchmark:
 ```bash
@@ -107,6 +126,8 @@ Query interactively:
 bolingual-query --hindi "वॉटसन" --show 10
 ```
 
+<!-- quickstart-end -->
+
 ## How It Works
 
 1. **Orthographic**: Romanize Hindi → normalize to coarse keys → rank with Jaro-Winkler similarity
@@ -120,21 +141,25 @@ Key features:
 
 ## Benchmark Details
 
-- **Source**: Xlit-Crowd Hindi-English transliteration data
+- **Source**: [Xlit-Crowd](https://github.com/anoopkunchukuttan/crowd-indic-transliteration-data) ([Khapra et al., 2014](https://aclanthology.org/L14-1713/))
 - **Size**: 2,959 items (2,219 dev / 740 test)
 - **Vocabulary**: 2,673 unique English words
-- **Construction**: Deterministic pipeline with CMUdict filtering
+- **Construction**: For each Hindi input, take the most frequent cleaned Roman spelling.
+  Break ties alphabetically and keep the pair when that spelling is in CMUdict.
+  A hit means recovering this spelling. Other plausible spellings receive no credit.
 
 ## Development
 
 ```bash
-git clone https://github.com/soodoku/bolingual
+git clone https://github.com/gojiplus/bolingual
 cd bolingual
 uv sync --all-extras
 uv run pytest
-uv run ruff check src tests
+uv run ruff check bolingual tests scripts
+uv run bash scripts/reproduce.sh
 ```
 
 ## License
 
-MIT
+The software uses the MIT license. Mitesh Khapra's Xlit-Crowd corpus and the
+benchmark derived from it use [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).

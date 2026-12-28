@@ -1,6 +1,6 @@
 hindi,gold,votes,total_votes,q_raw,q_coarse,hard,orth_rank,phonetic_rank,hybrid_rank,orth_top5,phonetic_top5,hybrid_top5
 (पंजाब),punjab,2,2,panjaaba,panjaba,True,3.0,1.0,1.0,panama|pan|punjab|pant|an,punjab|pandit|passenger|panama|sanjay,punjab|panama|sanjay|pan|pandit
-1,ek,1,1,,,True,1920.0,inf,inf,zoom|zone|zoltan|zola|zink,zoom|zone|zoltan|zola|zink,zoom|zone|zoltan|zola|zink
+1,ek,1,1,,,True,inf,inf,inf,,,
 अंत,end,1,1,anta,anta,True,828.0,inf,inf,anita|santa|fanta|aetna|antares,and|anita|hunt|santa|fanta,anita|and|santa|fanta|sant
 अगेंस्ट,against,1,1,agensta,agensta,True,1.0,1.0,1.0,against|agent|age|argentina|gains,against|gains|kineta|gonda|kenneth,against|gains|agent|agreement|anita
 अचीवमेंट,achievement,1,1,achiivamenta,akivamenta,True,1.0,1.0,1.0,achievement|accident|akira|ace|academy,achievement|movement|agreement|attainment|cement,achievement|agreement|cement|movement|accident
@@ -664,7 +664,7 @@ hindi,gold,votes,total_votes,q_raw,q_coarse,hard,orth_rank,phonetic_rank,hybrid_
 स्टारगेज़र,stargazer,1,1,staaragejara,staragejara,True,1.0,1.0,1.0,stargazer|star|stars|sara|sage,stargazer|stranger|sarajevo|starling|story,stargazer|stranger|star|sarajevo|stars
 स्टिलमैन,steelman,1,1,stilamaina,stilamena,True,1.0,1.0,1.0,steelman|steel|shame|steinem|starling,steelman|solomon|sterling|philomena|simona,steelman|steinem|simona|solomon|steel
 स्टुअर्ट,stuart,4,5,stuarta,stuarta,True,1.0,1.0,1.0,stuart|star|sumatra|surat|stewart,stuart|stewart|strait|state|street,stuart|stewart|strait|state|street
-स्टेट्‍स,status,1,1,stetsa,stetsa,True,9.0,1.0,1.0,strait|tet|tait|thetis|stream,status|state|styx|scotts|stores,status|state|stores|scotts|strait
+स्टेट्‍स,status,1,1,stetsa,stetsa,True,9.0,1.0,1.0,strait|tet|tait|thetis|stewart,status|state|styx|scotts|stores,status|state|stores|scotts|strait
 स्टेल,stale,1,1,stela,stela,True,25.0,1.0,1.0,sheila|stream|streak|stewart|sterling,stale|steel|snail|sterling|stanley,stale|steel|snail|sterling|sheila
 स्टैंडर्ड,standard,1,1,staindarda,stendarda,True,1.0,1.0,1.0,standard|star|stern|stewart|stranger,standard|steinem|stanfield|sunday|sundar,standard|stewart|sundar|stuart|stern
 स्टोर,store,1,1,stora,stora,True,4.0,1.0,2.0,stora|story|storm|store|stores,store|stora|star|story|storm,stora|store|story|star|storm

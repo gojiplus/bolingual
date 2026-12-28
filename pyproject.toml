@@ -57,10 +57,10 @@ app = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/soodoku/bolingual"
-Documentation = "https://soodoku.github.io/bolingual"
-Repository = "https://github.com/soodoku/bolingual"
-Issues = "https://github.com/soodoku/bolingual/issues"
+Homepage = "https://github.com/gojiplus/bolingual"
+Documentation = "https://gojiplus.github.io/bolingual"
+Repository = "https://github.com/gojiplus/bolingual"
+Issues = "https://github.com/gojiplus/bolingual/issues"
 
 [project.scripts]
 bolingual-build-benchmark = "bolingual.cli:build_benchmark_cli"
@@ -72,6 +72,8 @@ bolingual-app = "bolingual.app:run_cli"
 include = [
     "/bolingual",
     "/data",
+    "/results",
+    "/scripts",
     "/tests",
 ]
 

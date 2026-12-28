@@ -1,4 +1,5 @@
 {
+  "split": "test",
   "top_k": 200,
   "alpha": 0.5,
   "schwa_cost": 0.3
